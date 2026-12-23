@@ -1,0 +1,15 @@
+# Bioma suite
+
+The presentation page of the [Bioma](https://github.com/AkusenArcade/Bioma)
+suite: https://akusenarcade.github.io/bioma-suite/
+
+Plain HTML, CSS and JavaScript, with nothing to build and nothing loaded from
+elsewhere. To see it from a clone, `python3 -m http.server` and open
+http://localhost:8000. GitHub Pages serves the `main` branch as it is.
+
+It keeps Bioma's own rules: what moves measures something, and at rest the
+page draws no frames.
+
+The code is under the MIT licence. The wallpapers and the drawings of the
+cells come from Bioma (GPL 3). The fonts are Orbitron, IBM Plex Serif and
+JetBrains Mono, under the SIL Open Font License 1.1 (`fonts/`).

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bioma suite</title>
+<meta name="claude:search" content="Presentation page of the Bioma suite for Linux: a desktop shell, a compositor, a toolkit and seven apps. Visitors open the shell's cells, change the palette of the whole page, and try small working versions of the terminal, file manager, viewers, visualiser and calculator. Dark plant-tissue artwork, glass pills, thin threads. A product landing page.">
+<meta name="description" content="A desktop shell, a compositor, a toolkit and seven apps for Linux, made to behave like one organism.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://akusenarcade.github.io/bioma-suite/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://akusenarcade.github.io/bioma-suite/">
+<meta property="og:title" content="Bioma is a living desktop for Linux">
+<meta property="og:description" content="A shell, a compositor, a toolkit and seven apps that behave like one organism.">
+<meta property="og:image" content="https://akusenarcade.github.io/bioma-suite/media/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/bioma.svg">
+<link rel="preload" href="fonts/orbitron.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gp" x1="0" y1="0" x2=".26" y2="1"><stop offset="0" style="stop-color:var(--p-top)"/><stop offset="1" style="stop-color:var(--p-low)"/></linearGradient>
+<symbol id="i-mark" viewBox="0 0 24 24"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="5.4"/><path d="M2.6 12H21.4"/><circle class="f" cx="2.6" cy="12" r="1.5"/><circle class="f" cx="21.4" cy="12" r="1.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7V12L15.4 14"/></symbol>
+<symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="11" rx="3"/><rect x="7" y="9" width="14" height="11" rx="3"/></symbol>
+<symbol id="i-workspaces" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7.5" rx="3"/><rect x="4" y="13" width="16" height="7.5" rx="3"/></symbol>
+<symbol id="i-vitals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><circle class="f" cx="12" cy="12" r="3.4"/></symbol>
+<symbol id="i-media" viewBox="0 0 24 24"><rect class="f" x="2.4" y="7" width="3" height="10" rx="1.5"/><rect class="f" x="7.8" y="2" width="3" height="20" rx="1.5"/><rect class="f" x="13.2" y="5" width="3" height="14" rx="1.5"/><rect class="f" x="18.6" y="8" width="3" height="8" rx="1.5"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0M6.8 13a8.4 8.4 0 0 1 10.4 0M10 16.5a3.6 3.6 0 0 1 4 0"/><circle class="f" cx="12" cy="19.6" r="1.1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v4l2 3H4l2-3ZM10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-capture" viewBox="0 0 24 24"><path d="M3.5 8.5V5.5a2 2 0 0 1 2-2h3M15.5 3.5h3a2 2 0 0 1 2 2v3M20.5 15.5v3a2 2 0 0 1-2 2h-3M8.5 20.5h-3a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.8"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 5H7.5A2.5 2.5 0 0 0 5 7.5V18.5A2.5 2.5 0 0 0 7.5 21H16.5A2.5 2.5 0 0 0 19 18.5V7.5A2.5 2.5 0 0 0 16.5 5H15M9 12H15M9 15.5H13"/><rect x="9" y="3" width="6" height="4" rx="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5L18.5 6V11.5C18.5 15.6 15.8 18.7 12 20.5C8.2 18.7 5.5 15.6 5.5 11.5V6Z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4V14.5M7.5 10L12 14.5L16.5 10M5 19.5H19"/></symbol>
+<symbol id="i-drive" viewBox="0 0 24 24"><path d="M9.5 8V3h5v5M10 17.5h4"/><rect x="7" y="8" width="10" height="13" rx="3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></symbol>
+<symbol id="i-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2Q12 17.8 15.8 14.2"/><circle class="f" cx="9" cy="9.8" r="1.2"/><circle class="f" cx="15" cy="9.8" r="1.2"/></symbol>
+<symbol id="i-performance" viewBox="0 0 24 24"><path d="M5.99 19.01A8.5 8.5 0 1 1 18.01 19.01M12 13L16.76 10.25"/><circle class="f" cx="12" cy="13" r="1.4"/></symbol>
+<symbol id="i-launcher" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="16" rx="4.2"/><circle cx="10.9" cy="10.9" r="3.6"/><path d="M13.45 13.45L16.6 16.6"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><path class="f" d="M12 4.5H15A4.5 4.5 0 0 1 19.5 9V15A4.5 4.5 0 0 1 15 19.5H12Z"/></symbol>
+<symbol id="i-actions" viewBox="0 0 24 24"><rect x="8.6" y="10.4" width="6.8" height="3.2" rx="1.6"/><path d="M12 9.1V6M15.7 10.5L17.7 9M15.7 13.5L17.7 15M12 14.9V18M8.3 13.5L6.3 15M8.3 10.5L6.3 9"/><circle class="f" cx="12" cy="4" r="1.4"/><circle class="f" cx="19.4" cy="8" r="1.4"/><circle class="f" cx="19.4" cy="16" r="1.4"/><circle class="f" cx="12" cy="20" r="1.4"/><circle class="f" cx="4.6" cy="16" r="1.4"/><circle class="f" cx="4.6" cy="8" r="1.4"/></symbol>
+<symbol id="i-genoma" viewBox="0 0 24 24"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="5.4"/><path d="M6.6 4.5C6.6 9 17.4 14.5 17.4 19.5M17.4 4.5C17.4 7.4 15.4 9.3 13.3 10.9M10.7 13.1C8.6 14.8 6.6 16.7 6.6 19.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5V19M5 12H19"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12H19"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5.5L18.5 12L8 18.5Z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect class="f" x="7" y="7" width="10" height="10" rx="2"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></symbol>
+<symbol id="i-turn" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 3.5V7.2H13.8"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7H19M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h9.5a5.5 5.5 0 0 1 0 11H9"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 8V7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 5.5a2 2 0 0 1 2-2h6l4.5 4.5V18.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM14 3.5V8h4.5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M4 16.5l4.5-4.5 4 4 2.5-2.5 5 4.5"/><circle class="f" cx="15.5" cy="9.2" r="1.3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6"/><path d="M15.3 15.3L20 20"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19L18.5 5.5M10 5.5h8.5V14"/></symbol>
+<symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2.5"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.4 9.6L12.4 8.2V15.8"/></symbol>
+<symbol id="i-redact" viewBox="0 0 24 24"><rect class="f" x="3.5" y="8" width="17" height="8" rx="2.5"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#shell">Skip to the shell</a>
+
+<header class="membrane" aria-label="Bioma membrane">
+  <div class="tissue left">
+    <a class="cell round" href="#top" aria-label="Bioma, back to the top"><svg class="ic lit"><use href="#i-mark"/></svg></a>
+    <div class="cell title" aria-live="off"><span id="title">Bioma</span></div>
+  </div>
+  <div class="tissue centre">
+    <button class="cell" id="c-clock" aria-expanded="false" aria-controls="p-clock"><time id="now">00:00</time><svg class="dial" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle class="pie" id="pie" cx="12" cy="12" r="4.6" pathLength="100"/></svg></button>
+    <div class="panel" id="p-clock" role="group" aria-label="Clock, opened"><i class="thread"></i><div class="shape" style="--w:300px;--h:306px"><div class="in"><div class="calhead"><button class="mini" id="m-prev" aria-label="Previous month">‹</button><b id="month"></b><button class="mini" id="m-next" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></div></div></div>
+  </div>
+  <div class="tissue right">
+    <button class="cell media" id="c-media" aria-label="Playing: stop" hidden><canvas id="band" width="96" height="36"></canvas><span class="m">STOP</span></button>
+    <button class="cell vit" id="c-vitals" aria-label="Vitals of this page" aria-expanded="false" aria-controls="p-vitals"></button>
+    <button class="cell sw" id="c-theme" aria-label="Theme: change the palette" aria-expanded="false" aria-controls="p-theme"><i style="background:var(--bg)"></i><i style="background:var(--line)"></i><i style="background:var(--node)"></i><i style="background:var(--primary)"></i><i style="background:var(--secondary)"></i><i style="background:var(--text)"></i></button>
+    <div class="panel" id="p-vitals" role="group" aria-label="Vitals, opened"><i class="thread"></i><div class="shape" style="--w:320px;--h:270px"><div class="in"><p class="lab">This page, right now</p><div id="pagevit"></div><p class="hint">Real readings. When nothing on the page moves, it draws no frames.</p></div></div></div>
+    <div class="panel" id="p-theme" role="group" aria-label="Theme, opened"><i class="thread"></i><div class="shape" style="--w:336px;--h:336px"><div class="in"><p class="lab">Palette</p><div class="pals" id="pals"></div><p class="hint">Four colours decide everything else. The wallpaper brings its own.</p></div></div></div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" data-title="Bioma">
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <canvas id="mycelium" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="say">
+      <h1>Bioma is a living desktop for Linux</h1>
+      <p>A shell, a compositor, a toolkit and seven apps that behave like one organism. They speak when they have something to say, and go quiet when nothing is happening.</p>
+      <p class="acts"><a class="btn go" href="#install">Install</a><a class="btn" href="#shell">Look around</a></p>
+    </div>
+    <p class="idle"><span class="dot" id="idledot"></span><span id="idletext">Keep still. Mycelium grows while the desktop is idle.</span></p>
+  </div>
+</section>
+
+<section id="shell" class="band" data-title="Bioma, the shell">
+  <div class="wrap">
+    <div class="head"><img src="media/bioma.svg" alt="" width="64" height="64"><div><h2>Bioma has no bar</h2><p>It is a set of independent surfaces. At rest a cell is its glyph and nothing more: no percentages, no counters. The clock, a window's title, the track playing and a notification are the only things written out.</p></div></div>
+
+    <div class="vdemo">
+      <div class="pods" id="pods"></div>
+      <div class="well loadwell"><label for="load">Give the machine some work</label><input type="range" id="load" min="0" max="100" value="22"><p id="loadsay" class="human"></p></div>
+    </div>
+    <div class="three">
+      <article><h3>Motion is data</h3><p>The beat is the processor's frequency, the liquid is the memory in use, the satellite turns with the graphics card. An indicator with nothing to report stands still.</p></article>
+      <article><h3>Colour is state, form is domain</h3><p>Calm under 30%, active up to 80%, then alert. Those three colours never follow the wallpaper, so red always means the same thing.</p></article>
+      <article><h3>Everything grows from its point</h3><p>A cell opens out of the place it sits, by width and height, joined by threads. It closes faster than it opens. Try the clock at the top.</p></article>
+    </div>
+
+    <div class="cells">
+      <div class="tissue wide" id="cellbar" role="tablist" aria-label="Cells of the shell"></div>
+      <i class="link" id="celllink"></i>
+      <div class="glass celltell" id="celltell" role="tabpanel" aria-live="polite"></div>
+    </div>
+    <div class="appear">
+      <div><h3>A cell exists when it has something to say</h3><p>Drives, downloads, the microphone, a timer: they arrive with the event and leave with it.</p></div>
+      <div class="stage"><div class="tissue" id="evt"><span class="cell round"><svg class="ic"><use href="#i-workspaces"/></svg></span></div><div class="row" id="evtbtn"></div></div>
+    </div>
+    <ul class="facts">
+      <li><b>One palette, the whole desktop.</b> The shell, window rings, GTK, Qt, terminals, icons and cursor, from a palette or from the wallpaper.</li>
+      <li><b>Lock screen and login screen</b> of its own, in the same look, with a plainer one ready if anything fails.</li>
+      <li><b>Organisms</b> on the desktop: weather, photoperiod, notes, the machine's age in growth rings.</li>
+      <li><b>Keyboard, pointer and touch.</b> Every cell answers a key, and a long press does what the right button does.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="apps" class="band apps" data-title="The seven apps">
+  <div class="wrap">
+    <div class="head plain"><div><h2>Seven apps, one tissue</h2><p>No title bars, the same tabs, the same palette the moment it changes. These are small working versions: type, drag, draw.</p></div></div>
+
+    <article class="app" id="floema" data-title="Floema">
+      <div class="about"><img src="media/floema.svg" alt="" width="72" height="72"><h3>Floema</h3><p class="kind">Terminal</p><p>Each command is a capsule. What runs is alive, what failed says so, and the cursor leaves a trail when it travels. Vim, tmux and full-screen programs take the window and give it back.</p><p class="why">Phloem carries what a plant makes to where it is needed.</p></div>
+      <div class="win term"><div class="tabs"><span class="on">garden</span><span>notes</span></div><div class="log" id="log" tabindex="0" aria-label="Commands run"></div><div class="row chips" id="cmds"></div></div>
+    </article>
+
+    <article class="app flip" id="rizoma" data-title="Rizoma">
+      <div class="about"><img src="media/rizoma.svg" alt="" width="72" height="72"><h3>Rizoma</h3><p class="kind">Files</p><p>Tabs, two panes, previews, archives, a trash, folders on other machines, and sending to the devices nearby. It can also be the Open and Save dialog of every program.</p><p class="why">A rhizome branches underground and sends up a shoot from any node.</p></div>
+      <div class="win files"><nav aria-label="Places" id="places"></nav><div class="list"><label class="find"><svg class="ic"><use href="#i-search"/></svg><input id="filter" type="text" placeholder="Filter this folder" aria-label="Filter this folder" autocomplete="off"></label><div id="files" role="listbox" aria-label="Files"></div></div><div class="prev" id="prev"></div></div>
+    </article>
+
+    <div class="pair">
+      <article class="app tall" id="fitocromo" data-title="Fitocromo">
+        <div class="win photo" id="photo" tabindex="0" aria-label="A picture: drag to move, two clicks to zoom"><img id="pic" src="media/forest.webp" alt="An illustrated forest path in green light" draggable="false" loading="lazy"><div class="tissue float"><button class="cell round" id="z-out" aria-label="Further"><svg class="ic"><use href="#i-minus"/></svg></button><button class="cell round" id="z-in" aria-label="Closer"><svg class="ic"><use href="#i-plus"/></svg></button><button class="cell round" id="z-fit" aria-label="Whole picture"><svg class="ic"><use href="#i-fit"/></svg></button></div></div>
+        <div class="about"><img src="media/fitocromo.svg" alt="" width="56" height="56"><h3>Fitocromo</h3><p class="kind">Pictures and video</p><p>The picture and nothing else. Controls come with the pointer and leave when it is still. HEIC, AVIF, JPEG XL, and video decoded on the graphics card.</p><p class="why">Phytochrome is the pigment a plant sees light with.</p></div>
+      </article>
+      <article class="app tall" id="stigma" data-title="Stigma">
+        <div class="win shot"><svg id="shot" viewBox="0 0 640 400" role="img" aria-label="A screenshot with marks: draw on it"><image href="media/tissue.webp" x="0" y="0" width="640" height="400" preserveAspectRatio="xMidYMid slice"/><g id="fake"></g><g id="marks"></g></svg><div class="tissue float on" id="tools"></div></div>
+        <div class="about"><img src="media/stigma.svg" alt="" width="56" height="56"><h3>Stigma</h3><p class="kind">Screenshots</p><p>Arrows, steps, text, crop and blur, and a solid cover for passwords. Every mark can be moved until you save, and the original is never touched.</p><p class="why">The stigma of a flower receives the pollen.</p></div>
+      </article>
+    </div>
+
+    <article class="app sound" id="sinestesia" data-title="Sinestesia">
+      <canvas id="spec" aria-label="Audio visualiser"></canvas>
+      <div class="about"><img src="media/sinestesia.svg" alt="" width="72" height="72"><h3>Sinestesia</h3><p class="kind">Music and visualiser</p><p>It draws what the desktop is playing, or plays your folders itself, one song after the other without a gap. Bars, tunnels, a nebula, the stereo image. In silence, it is still.</p><p class="why">Synaesthesia: hearing in colour.</p><div class="row"><button class="btn go" id="play"><svg class="ic"><use href="#i-play"/></svg><span>Play something</span></button><div class="seg" id="fx" role="radiogroup" aria-label="Effect"></div></div><p class="hint">Your browser composes it; nothing is downloaded.</p></div>
+    </article>
+
+    <article class="app" id="filloma" data-title="Filloma">
+      <div class="about"><img src="media/filloma.svg" alt="" width="72" height="72"><h3>Filloma</h3><p class="kind">PDF documents</p><p>Read, search, copy and follow links. Then lay the pages side by side: reorder them, turn them, take them out, join another document. It always saves a new file.</p><p class="why">A phyllome is any organ of a plant that is a leaf: its pages.</p></div>
+      <div class="win pdf"><div class="pages" id="pages"></div><div class="row chips" id="pdfact"><button class="chip" id="pg-turn"><svg class="ic"><use href="#i-turn"/></svg>Turn</button><button class="chip" id="pg-del"><svg class="ic"><use href="#i-trash"/></svg>Take out</button><button class="chip dash" id="pg-add"><svg class="ic"><use href="#i-plus"/></svg>Join another PDF</button><button class="chip" id="pg-undo"><svg class="ic"><use href="#i-undo"/></svg>Undo</button><span class="lab" id="pg-say" role="status"></span></div></div>
+    </article>
+
+    <article class="app flip" id="meristema" data-title="Meristema">
+      <div class="about"><img src="media/meristema.svg" alt="" width="72" height="72"><h3>Meristema</h3><p class="kind">Calculator</p><p>A tape and a line, with the answer as you type. Units, currencies, functions, variables and equations, all that qalc understands. The launcher hands its sums over to it.</p><p class="why">The meristem is where a plant's cells divide and multiply.</p></div>
+      <div class="win calc"><div class="tape" id="tape"></div><div class="line"><input id="sum" type="text" aria-label="Sum" autocomplete="off" spellcheck="false" value="(3 + 5) * 12.5"><output id="ans" for="sum"></output></div><p class="hint">Sums and <button class="as" data-s="42 km in mi">km in mi</button>, <button class="as" data-s="70 kg in lb">kg in lb</button>, <button class="as" data-s="21 C in F">C in F</button> here; everything else in the app. Enter keeps it.</p></div>
+    </article>
+  </div>
+</section>
+
+<section id="stroma" class="band" data-title="Stroma, the compositor">
+  <div class="wrap">
+    <div class="head"><img src="media/stroma.svg" alt="" width="64" height="64"><div><h2>Stroma holds the windows</h2><p>The suite's own Wayland compositor, for gaming, streaming and making things. It runs Bioma or any other shell. In beta, and its author's daily desktop.</p></div></div>
+    <div class="screenbar"><div class="seg" id="lay" role="radiogroup" aria-label="Layout"></div><div class="row"><button class="btn" id="w-add">Open a window</button><button class="btn" id="w-del">Close it</button></div></div>
+    <div class="screen" id="screen" aria-label="Windows in the chosen layout"></div>
+    <p class="human" id="laysay" role="status"></p>
+    <ul class="facts">
+      <li><b>Rooms on a map.</b> Every monitor is a camera on one plane, and the overview is the map from afar, zoomed without a break.</li>
+      <li><b>Games first.</b> Variable refresh, direct scanout, the pointer locked where it should be, and a key that always frees it.</li>
+      <li><b>HDR and colour.</b> HDR10 output, ICC profiles and SDR brightness for each monitor.</li>
+      <li><b>Made to be recorded.</b> Cast a monitor, a window or a whole room through its own portal.</li>
+    </ul>
+    <p class="also">Bioma is at home elsewhere too: on <b>niri</b>, and in preview on <b>Hyprland</b> 0.57 or later and <b>Umbriel</b>.</p>
+  </div>
+</section>
+
+<section id="genoma" class="band" data-title="Genoma, the toolkit">
+  <div class="wrap">
+    <div class="head"><img src="media/genoma.svg" alt="" width="64" height="64"><div><h2>Genoma is what it is all made of</h2><p>A Wayland toolkit in Rust. Interfaces are written in Luau, drawn on the graphics card, and reloaded while they run. Change a value: the surface follows, as it does on your desktop at each save.</p></div></div>
+    <div class="code">
+      <div class="win src"><p class="m">shell.luau</p><pre><code><i>local</i> g = <u>require</u>("@genoma")
+
+<i>return</i> g.surface {
+    anchor = "top",
+    g.box {
+        width = <input id="gw" type="number" min="60" max="420" step="10" value="220" aria-label="width">,
+        height = <input id="gh" type="number" min="30" max="200" step="5" value="90" aria-label="height">,
+        radius = <input id="gr" type="number" min="0" max="100" step="5" value="45" aria-label="radius">,
+        fill = <select id="gf" aria-label="fill"><option value="primary">theme.primary</option><option value="secondary">theme.secondary</option><option value="cell">theme.cell</option></select>,
+        transition = { width = "grow", height = "grow" },
+    },
+}</code></pre></div>
+      <div class="result"><div id="gbox"></div></div>
+    </div>
+    <ul class="facts">
+      <li><b>At rest it costs nothing.</b> Where no value changes there is no frame, no timer and nothing evaluated.</li>
+      <li><b>The system as signals.</b> Audio, network, power, media, windows, notifications: bind to one and the drawing follows.</li>
+      <li><b>Shapes, not pictures.</b> Capsules that bud and grow, particles, simulations and glass, exact at any scale.</li>
+      <li><b>Yours to use.</b> Shells and apps of your own can be written on it today. It is young, and its API still moves.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="install" class="band install" data-title="Install">
+  <div class="wall low" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2>Let it grow on Arch</h2>
+    <p class="lead">Everything is on the AUR. Take the whole suite, or one app: each works by itself, without the shell.</p>
+    <div class="cmds" id="installs"></div>
+    <p class="lead">Then log in to Stroma, open a terminal and run <code>bioma-shell start</code>: the first time, it opens a guided setup. Bioma is in 1.0 beta.</p>
+    <nav class="links" aria-label="Source code and community" id="links"></nav>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p>Bioma, Genoma and Stroma are free software under the GPL 3; the apps are under the MIT licence. Made by AkusenArcade.</p><p>The windows on this page are redrawn for the browser with sample content. They are not screenshots.</p></div></footer>
+<script src="app.js"></script>
+</body>
+</html>
