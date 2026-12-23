@@ -1,0 +1,11 @@
+#!/bin/sh
+# GitHub Pages lets browsers keep a file for ten minutes: a new index.html
+# would meet the old app.js and style.css. Each is asked for by its content,
+# so the three always arrive together.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for f in app.js style.css; do
+    v=$(sha256sum "$f" | cut -c1-10)
+    sed -i -E "s#\"$f(\?v=[0-9a-f]*)?\"#\"$f?v=$v\"#" index.html
+    grep -q "\"$f?v=$v\"" index.html || { echo "index.html does not ask for $f?v=$v" >&2; exit 1; }
+done
+git add index.html

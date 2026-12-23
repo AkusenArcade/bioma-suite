@@ -17,3 +17,7 @@ window.
 The code is under the MIT licence. The wallpapers and the drawings of the
 cells come from Bioma (GPL 3). The fonts are Orbitron, IBM Plex Serif and
 JetBrains Mono, under the SIL Open Font License 1.1 (`fonts/`).
+
+After a clone, `git config core.hooksPath .githooks`: the hook writes the
+versions of `app.js` and `style.css` into `index.html` at each commit, so a
+browser never pairs a new page with old files.
