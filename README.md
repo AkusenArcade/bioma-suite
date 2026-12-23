@@ -10,6 +10,10 @@ http://localhost:8000. GitHub Pages serves the `main` branch as it is.
 It keeps Bioma's own rules: what moves measures something, and at rest the
 page draws no frames.
 
+The pictures in `media/shots` are screenshots of the real programs, taken with
+sample files. The other figures are drawings of what each app does, not of its
+window.
+
 The code is under the MIT licence. The wallpapers and the drawings of the
 cells come from Bioma (GPL 3). The fonts are Orbitron, IBM Plex Serif and
 JetBrains Mono, under the SIL Open Font License 1.1 (`fonts/`).

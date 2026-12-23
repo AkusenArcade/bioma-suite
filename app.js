@@ -203,7 +203,7 @@ const EVENTS = [['drive', 'Plug in a stick', 'Unplug it', 'Holiday photos'], ['s
 $('#evtbtn').innerHTML = EVENTS.map(e => `<button class="btn" aria-pressed="false">${e[1]}</button>`).join('');
 $$('#evtbtn button').forEach((b, i) => b.onclick = () => {
   const [icon, yes, no, say] = EVENTS[i], on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? no : yes;
-  if (on) $('#evt').insertAdjacentHTML('beforeend', `<span class="cell ev" data-e="${i}">${ic(icon)}<span>${say}</span></span>`);
+  if (on) $('#evt').insertAdjacentHTML('beforeend', `<span class="cell round ev" title="${say}" data-e="${i}">${ic(icon)}</span>`);
   else $$(`#evt [data-e="${i}"]`).forEach(c => { c.classList.add('bye'); setTimeout(() => c.remove(), 170); });
 });
 $('#evtbtn button').click();
@@ -216,86 +216,125 @@ function seg(el, names, pick) {
   set(0);
 }
 
-// ---- Floema ----
+// ---- the figures: what each app does, drawn. Not its window: those are in the carousel ----
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, at = {}, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into?.append(e); return e; };
+const spot = (s, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
+const press = (e, f) => { e.setAttribute('tabindex', 0); e.setAttribute('role', 'button'); e.addEventListener('click', f); e.addEventListener('keydown', v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); f(v); } }); };
+
+// ---- Floema: a vessel, and commands that travel down it as capsules ----
 {
-  const log = $('#log'), CMDS = {
-    'cargo build': [['   Compiling stem v0.3.1', '   Compiling leaf v1.2.0', '   Compiling garden v0.1.0', '    Finished `release` profile in 1.84s'], '1.8 s'],
-    'git status': [['On branch main', 'Changes not staged for commit:', '  modified:   beds/tomatoes.md', '  modified:   README.md'], '12 ms'],
-    'ls beds': [['basil.md   mint.md   tomatoes.md   thyme.md'], '3 ms'],
-    'water roses': [['water: command not found'], 'failed', true],
-  };
-  let busy = false;
-  const cap = c => { const e = document.createElement('div'); e.className = 'cap'; e.innerHTML = `<header><span></span><time></time></header><div></div>`; $('span', e).textContent = c; log.append(e); return e; };
-  const done = (e, [out, t, bad]) => { $('div', e).textContent = out.join('\n'); $('time', e).textContent = t; e.classList.toggle('bad', !!bad); };
-  done(cap('ls beds'), CMDS['ls beds']); done(cap('git status'), CMDS['git status']);
-  const wait = ms => new Promise(r => setTimeout(r, still.matches ? 0 : ms));
-  async function go(c) {
-    if (busy) return; busy = true; $$('#cmds button').forEach(b => b.disabled = true);
-    const e = cap(''), s = $('span', e), [out, t, bad] = CMDS[c]; if (log.children.length > 9) log.firstChild.remove();
-    for (let i = 1; i <= c.length; i++) { s.textContent = c.slice(0, i); s.insertAdjacentHTML('beforeend', '<i class="cur go"></i>'); log.scrollTop = 1e6; await wait(38); }
-    s.textContent = c; e.classList.add('run'); $('time', e).textContent = 'running';
-    for (let i = 1; i <= out.length; i++) { await wait(out.length > 2 ? 340 : 160); $('div', e).textContent = out.slice(0, i).join('\n'); e.style.setProperty('--p', i / out.length * 100 + '%'); log.scrollTop = 1e6; }
-    e.classList.remove('run'); done(e, [out, t, bad]); log.scrollTop = 1e6; busy = false; $$('#cmds button').forEach(b => b.disabled = false);
+  const s = $('#f-floema'), D = 'M-30 170C110 60 230 270 350 170S540 70 670 180';
+  const way = node('path', { d: D, class: 'vessel' }, s); node('path', { d: D, class: 'lumen' }, s); const flow = node('g', {}, s), len = way.getTotalLength(), GAP = 92;
+  let caps = [];
+  const cap = (at, state) => { const g = node('g', { class: 'capsule ' + state }, flow); node('rect', { x: -34, y: -15, width: 68, height: 30, rx: 15 }, g); const f = node('rect', { x: -28, y: -9, width: 0, height: 18, rx: 9, class: 'fill' }, g); return { g, f, at, to: at, state, part: state === 'run' ? 0 : 1 }; };
+  const put = c => { const p = way.getPointAtLength(clamp(c.at, 0, len)), q = way.getPointAtLength(clamp(c.at + 2, 0, len)), o = c.at >= len - 2 || c.at <= 0 ? 0 : 1; c.g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${o ? Math.atan2(q.y - p.y, q.x - p.x) * 57.3 : 0})`); c.f.setAttribute('width', 56 * c.part); c.g.style.opacity = o; };
+  function move(t, dt) {
+    let busy = false;
+    for (const c of caps) { const d = c.to - c.at; if (Math.abs(d) > .4) { c.at += d * (1 - Math.exp(-dt / 190)); busy = true; } else c.at = c.to; if (c.state === 'run' && Math.abs(d) < 30) { c.part = Math.min(1, c.part + dt / c.ms); busy = true; if (c.part === 1) { c.state = c.end; c.g.setAttribute('class', 'capsule ' + c.end); lock(false); } } put(c); }
+    caps = caps.filter(c => c.at < len - 2 || (c.g.remove(), false)); return busy;
   }
-  const el = $('.term'); let greeted; el.onseen = v => { if (v && !greeted) { greeted = true; setTimeout(() => go('cargo build'), 500); } }; eyes.observe(el);
-  $('#cmds').innerHTML = Object.keys(CMDS).map(c => `<button class="chip">${c}</button>`).join('');
-  $$('#cmds button').forEach((b, i) => b.onclick = () => go(Object.keys(CMDS)[i]));
+  const bs = $$('#floema .chip'), lock = v => bs.forEach(b => b.disabled = v);
+  function send(end, ms) { lock(true); caps.forEach(c => c.to += GAP); const c = cap(1, 'run'); c.to = 190; c.end = end; c.ms = still.matches ? 1 : ms; caps.push(c); run(move); }
+  caps = [cap(558, 'done'), cap(466, 'done'), cap(374, 'bad'), cap(282, 'done')]; caps.forEach(put);
+  bs[0].onclick = () => send('done', 500 + Math.random() * 1500); bs[1].onclick = () => send('bad', 350);
+  let met; s.onseen = v => { if (v && !met) { met = true; setTimeout(() => send('done', 1400), 400); } }; eyes.observe(s);
 }
 
-// ---- Rizoma ----
+// ---- Rizoma: a rhizome; every folder is a node that sends up shoots ----
 {
-  const D = { Documents: [['folder', 'Garden plans', '14 items'], ['folder', 'Letters', '6 items'], ['file', 'planting-calendar.md', '4 KB', '# March\nSow basil indoors.\nPrune the roses.\n\n# April\nTomatoes, under glass.\nMint, in a pot, always.'], ['file', 'seed-order.txt', '1 KB', 'basil      3\nthyme      1\ntomato     6\nsunflower  2'], ['image', 'tissue.webp', '85 KB', 'tissue']],
-    Pictures: [['image', 'forest.webp', '272 KB', 'forest'], ['image', 'abyss.webp', '89 KB', 'abyss'], ['image', 'tissue.webp', '85 KB', 'tissue'], ['image', 'paper.webp', '109 KB', 'paper']],
-    Music: [['folder', 'Field recordings', '9 items'], ['folder', 'Vinyl', '31 items']], Trash: [] };
-  let at = 'Documents', sel = 4;
-  const list = $('#files'), f = $('#filter');
-  $('#places').innerHTML = Object.keys(D).map(n => `<button>${ic(n === 'Trash' ? 'trash' : n === 'Pictures' ? 'image' : n === 'Music' ? 'media' : 'folder')}${n}</button>`).join('');
+  const s = $('#f-rizoma'), Y = 300;
+  node('path', { d: `M-10 ${Y + 8}C90 ${Y - 14} 160 ${Y + 18} 250 ${Y}S430 ${Y - 14} 500 ${Y + 4}S600 ${Y + 10} 650 ${Y - 6}`, class: 'root' }, s);
+  const shoot = (into, x, y, a, l, kids) => {
+    const X = x + Math.cos(a) * l, Z = y + Math.sin(a) * l, g = node('g', { class: 'shoot' }, into); node('path', { d: `M${x} ${y}Q${x + Math.cos(a) * l * .3} ${y - l * .62} ${X} ${Z}`, pathLength: 1, class: 'stem' }, g);
+    if (kids) knot(g, X, Z, a, l, kids); else { const w = a * 57.3 + 90; node('path', { d: 'M0 4C-9 -5 -8 -17 0 -26C8 -17 9 -5 0 4Z', transform: `translate(${X} ${Z}) rotate(${w})`, class: 'bud' }, g); }
+  };
+  function knot(into, x, y, a, l, kids, open) {
+    const g = node('g', { class: 'knot' }, into), up = node('g', { class: 'up' }, g), n = kids.length, wide = a === null ? 1.5 : 1.15, mid = a === null ? -Math.PI / 2 : a * .45 - Math.PI / 2 * .55;
+    kids.forEach((k, i) => shoot(up, x, y, mid + (n > 1 ? (i / (n - 1) - .5) * wide : 0), a === null ? 118 + (i % 2) * 26 : l * .62, k));
+    const c = node('circle', { cx: x, cy: y, r: a === null ? 15 : 10, class: 'seed', 'aria-label': 'A folder', 'aria-expanded': !!open }, g); g.classList.toggle('open', !!open);
+    press(c, () => c.setAttribute('aria-expanded', g.classList.toggle('open')));
+  }
+  knot(s, 88, 296, null, 0, [0, 0, 0]); knot(s, 252, 300, null, 0, [0, [0, 0, 0], 0], true); knot(s, 412, 296, null, 0, [0, 0]); knot(s, 546, 304, null, 0, [[0, 0], 0], true); $$('.up .seed', s)[0].dispatchEvent(new Event('click'));
+}
+
+// ---- Fitocromo: light on a field of cells; where you look, they open ----
+{
+  const c = $('#f-fitocromo'), x = c.getContext('2d'), N = 46, M = 29, img = new Image(); let px, W, H, at = [.62, .52], to = [.62, .52];
   function draw() {
-    const rows = D[at].map((r, i) => [r, i]).filter(([r]) => r[1].toLowerCase().includes(f.value.trim().toLowerCase()));
-    $$('#places button').forEach(b => b.classList.toggle('on', b.textContent === at));
-    list.innerHTML = rows.map(([r, i]) => `<button class="f-row" role="option" data-i="${i}" aria-selected="${i === sel}">${ic(r[0])}<span>${r[1]}</span><span class="m">${r[2]}</span></button>`).join('') || `<p class="human" style="padding:12px">${at === 'Trash' ? 'The trash is empty.' : 'Nothing here has that name.'}</p>`;
-    const r = D[at][sel]; $('#prev').innerHTML = !r ? '' : `<div class="pic" ${r[0] === 'image' ? `style="background-image:url(media/${r[3]}.webp)"` : ''}>${r[0] === 'folder' ? ic('folder') : r[0] === 'file' ? esc(r[3]) : ''}</div><b>${r[1]}</b><span class="m">${r[2]}</span>`;
+    const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; if (c.width !== Math.round(W * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    const s = W / N, R = W * .23;
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const cx = (i + .5) * s, cy = (j + .5) * s, q = Math.max(0, 1 - Math.hypot(cx - at[0] * W, cy - at[1] * H) / R), k = (j * N + i) * 4, l = px ? (px[k] + px[k + 1] + px[k + 2]) / 765 : .4;
+      x.globalAlpha = .62 + .38 * Math.min(1, q * 2.4); const lum = v => 255 * (.1 + .9 * (v / 255) ** .62) | 0; x.fillStyle = px ? `rgb(${lum(px[k])},${lum(px[k + 1])},${lum(px[k + 2])})` : '#7fae5b'; x.beginPath(); x.arc(cx, cy, s * Math.min(.5, .12 + .26 * Math.sqrt(l) + .26 * Math.sqrt(q)), 0, 7); x.fill(); }
+    x.globalAlpha = 1;
   }
-  list.onclick = e => { const b = e.target.closest('.f-row'); if (b) { sel = +b.dataset.i; draw(); $(`[data-i="${sel}"]`, list)?.focus(); } };
-  list.onkeydown = e => { const d = { ArrowDown: 'next', ArrowUp: 'previous' }[e.key], n = d && document.activeElement[d + 'ElementSibling']; if (d) { e.preventDefault(); n?.click(); } };
-  $$('#places button').forEach(b => b.onclick = () => { at = b.textContent; sel = 0; f.value = ''; draw(); }); f.oninput = draw; draw();
+  const move = (t, dt) => { const k = still.matches ? 1 : 1 - Math.exp(-dt / 70); at = at.map((v, i) => v + (to[i] - v) * k); draw(); return Math.hypot(to[0] - at[0], to[1] - at[1]) > .001; };
+  c.onpointermove = e => { const r = c.getBoundingClientRect(); to = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; run(move); };
+  c.onpointerdown = c.onpointermove;
+  img.onload = () => { try { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = N; o.height = M; y.drawImage(img, 0, 0, N, M); px = y.getImageData(0, 0, N, M).data; } catch {} draw(); };
+  img.src = 'media/forest.webp'; new ResizeObserver(draw).observe(c);
 }
 
-// ---- Fitocromo ----
+// ---- Stigma: marks laid on a scatter of pollen, every one still movable ----
 {
-  const w = $('#photo'), p = $('#pic'); let z = 1, x = 0, y = 0, h, t;
-  const put = () => { const mx = w.clientWidth * (z - 1) / 2, my = w.clientHeight * (z - 1) / 2; x = clamp(x, -mx, mx); y = clamp(y, -my, my); p.style.transform = `translate(${x}px,${y}px) scale(${z})`; w.style.touchAction = z > 1 ? 'none' : 'pan-y'; };
-  function zoom(k, cx, cy) { const r = w.getBoundingClientRect(), nz = clamp(z * k, 1, 8), ox = (cx ?? r.left + r.width / 2) - r.left - r.width / 2, oy = (cy ?? r.top + r.height / 2) - r.top - r.height / 2; x = ox - (ox - x) * nz / z; y = oy - (oy - y) * nz / z; z = nz; put(); }
-  $('#z-in').onclick = () => zoom(1.6); $('#z-out').onclick = () => zoom(1 / 1.6); $('#z-fit').onclick = () => { z = 1; put(); };
-  w.ondblclick = e => { if (!e.target.closest('.float')) z > 1 ? (z = 1, put()) : zoom(2.6, e.clientX, e.clientY); };
-  w.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * .01), e.clientX, e.clientY); } }, { passive: false });
-  w.onpointerdown = e => { if (e.target.closest('.float') || z === 1) return; h = [e.clientX - x, e.clientY - y]; w.setPointerCapture(e.pointerId); w.classList.add('held'); };
-  w.onpointermove = e => { w.classList.add('near'); clearTimeout(t); t = setTimeout(() => w.classList.remove('near'), 1800); if (h) { x = e.clientX - h[0]; y = e.clientY - h[1]; put(); } };
-  w.onpointerup = w.onpointercancel = () => { h = null; w.classList.remove('held'); }; w.onpointerleave = () => w.classList.remove('near');
-  w.onkeydown = e => { const k = { '+': 1.6, '=': 1.6, '-': 1 / 1.6 }[e.key]; if (k) zoom(k); if (e.key === '0') { z = 1; put(); } };
-}
-
-// ---- Stigma ----
-{
-  const s = $('#shot'), g = $('#marks'), NS = 'http://www.w3.org/2000/svg', red = '#ff6b5d';
-  $('#fake').innerHTML = `<rect x="120" y="70" width="330" height="200" rx="16" fill="#1d2418" stroke="#6a8755"/><text x="146" y="112" font-family="Orbitron" font-weight="600" font-size="17" fill="#eaf1e6">New account</text>${[['Name', 'Rosa Canina'], ['Password', 'thorn-1753'], ['Garden', 'North wall']].map(([a, b], i) => `<text x="146" y="${152 + i * 38}" font-family="IBM Plex Serif" font-size="15" fill="#eaf1e6b0">${a}</text><text x="250" y="${152 + i * 38}" font-family="IBM Plex Serif" font-size="15" fill="#eaf1e6">${b}</text>`).join('')}`;
-  let tool = 'arrow', a, cur, marks = [['arrow', 540, 330, 384, 236], ['rect', 236, 208, 370, 240], ['redact', 244, 174, 344, 196], ['step', 118, 70, 118, 70]];
-  const mk = ([k, x1, y1, x2, y2], i) => {
-    const l = Math.min(x1, x2), t = Math.min(y1, y2), w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-    if (k === 'arrow') { const an = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 20 * Math.cos(an + d)} ${y2 - 20 * Math.sin(an + d)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(.5)}L${x2} ${y2}L${p(-.5)}" fill="none" stroke="${red}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`; }
-    if (k === 'rect') return `<rect x="${l}" y="${t}" width="${w}" height="${h}" rx="8" fill="none" stroke="${red}" stroke-width="4"/>`;
-    if (k === 'redact') return `<rect x="${l}" y="${t}" width="${w}" height="${h}" rx="4" fill="#0b0d09"/>`;
-    const n = marks.slice(0, i + 1).filter(m => m[0] === 'step').length; return `<circle cx="${x2}" cy="${y2}" r="16" fill="${red}"/><text x="${x2}" y="${y2 + 6}" text-anchor="middle" font-family="Orbitron" font-weight="700" font-size="16" fill="#1b0d0b">${n}</text>`;
+  const s = $('#f-stigma'); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 210; i++) { const a = i * 2.39996, r = 13.6 * Math.sqrt(i); node('circle', { cx: 320 + Math.cos(a) * r * 1.5 + rnd() * 8, cy: 200 + Math.sin(a) * r * .92 + rnd() * 8, r: 1.8 + rnd() * 2.6, class: 'grain' }, s); }
+  node('circle', { cx: 408, cy: 158, r: 11, class: 'pollen' }, s);
+  const mark = (x, y, html, name) => {
+    const g = node('g', { class: 'mark', tabindex: 0, role: 'img', 'aria-label': name + ': drag it, or use the arrow keys' }, s); g.innerHTML = html; let h; const put = () => g.setAttribute('transform', `translate(${x} ${y})`); put();
+    g.onpointerdown = e => { const p = spot(s, e); h = [p[0] - x, p[1] - y]; g.setPointerCapture(e.pointerId); }; g.onpointermove = e => { if (h) { const p = spot(s, e); x = clamp(p[0] - h[0], 30, 610); y = clamp(p[1] - h[1], 30, 370); put(); } }; g.onpointerup = g.onpointercancel = () => h = null;
+    g.onkeydown = e => { const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (d) { e.preventDefault(); x = clamp(x + d[0], 30, 610); y = clamp(y + d[1], 30, 370); put(); } };
   };
-  const draw = () => g.innerHTML = marks.map(mk).join('');
-  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [Math.round(p.x), Math.round(p.y)]; };
-  s.onpointerdown = e => { s.setPointerCapture(e.pointerId); a = at(e); cur = [tool, ...a, ...a]; marks.push(cur); draw(); };
-  s.onpointermove = e => { if (cur) { [cur[3], cur[4]] = at(e); draw(); } };
-  s.onpointerup = () => { if (cur && cur[0] !== 'step' && Math.hypot(cur[3] - cur[1], cur[4] - cur[2]) < 6) marks.pop(); cur = null; draw(); }; s.onpointercancel = () => { if (cur) marks.pop(); cur = null; draw(); };
-  const T = [['arrow', 'Arrow'], ['rect', 'Rectangle'], ['step', 'Numbered step'], ['redact', 'Cover']];
-  $('#tools').innerHTML = T.map(([k, n]) => `<button class="cell round" aria-label="${n}" title="${n}" data-k="${k}">${ic(k)}</button>`).join('') + `<button class="cell round" aria-label="Undo" title="Undo" data-k="undo">${ic('undo')}</button>`;
-  const pick = () => $$('#tools [data-k]').forEach(b => b.dataset.k !== 'undo' && b.setAttribute('aria-pressed', b.dataset.k === tool));
-  $('#tools').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k === 'undo') { marks.pop(); draw(); } else if (k) { tool = k; pick(); } }; pick(); draw();
+  mark(204, 262, '<rect x="-72" y="-22" width="144" height="44" rx="10" class="cover"/>', 'A cover');
+  mark(408, 158, '<circle r="40" class="ink"/><circle r="40" class="grab"/>', 'A ring');
+  mark(540, 290, '<path d="M0 0C-14 -48 -46 -78 -92 -94M-66 -98L-92 -94L-78 -71" class="ink"/><path d="M0 0C-14 -48 -46 -78 -92 -94" class="grab"/>', 'An arrow');
+  mark(352, 104, '<circle r="17" class="step"/><text y="6" text-anchor="middle">1</text>', 'A numbered step');
+}
+
+// ---- Filloma: pages are leaves on a stem; the veins number them ----
+{
+  const s = $('#f-filloma'), b = $('#f-join'), say = $('#f-say'); node('path', { d: 'M10 266C150 250 300 284 440 264S600 258 632 262', class: 'root' }, s);
+  let leaves = [], joined = false;
+  const leaf = (n, other) => {
+    const g = node('g', { class: 'leaf' + (other ? ' other' : '') }, s), t = node('g', { class: 'turn' }, g); node('path', { d: 'M0 0C-46 -34 -44 -104 0 -150C44 -104 46 -34 0 0Z', class: 'blade' }, t); node('path', { d: 'M0 0V-132', class: 'vein' }, t);
+    for (let i = 0; i < n; i++) node('path', { d: `M0 ${-26 - i * 15}Q-14 ${-34 - i * 15} -23 ${-46 - i * 15}M0 ${-26 - i * 15}Q14 ${-34 - i * 15} 23 ${-46 - i * 15}`, class: 'vein' }, t);
+    const o = { g, t, n, other, r: 0, x: 660 }; g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `Page ${n} of the ${other ? 'second' : 'first'} document: press to turn it, arrow keys to move it`);
+    let h; g.onpointerdown = e => { h = { x: spot(s, e)[0], on: false }; g.setPointerCapture(e.pointerId); };
+    g.onpointermove = e => { if (!h) return; const X = spot(s, e)[0]; if (!h.on && Math.abs(X - h.x) > 7) { h.on = true; g.classList.add('held'); } if (h.on) { const w = slot(), k = clamp(Math.round((X - w / 2 - 20) / w), 0, leaves.length - 1), i = leaves.indexOf(o); if (k !== i) { leaves.splice(k, 0, leaves.splice(i, 1)[0]); lay(); } o.x = X; g.style.transform = `translate(${X}px,250px)`; } };
+    g.onpointerup = g.onpointercancel = e => { const q = h; h = null; g.classList.remove('held'); if (q?.on) lay(); else if (q && e.type === 'pointerup') turn(o); };
+    g.onkeydown = e => { const i = leaves.indexOf(o), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(o); } else if (d && leaves[i + d]) { e.preventDefault(); leaves.splice(i + d, 0, leaves.splice(i, 1)[0]); lay(); } };
+    return o;
+  };
+  const slot = () => 600 / leaves.length, turn = o => { o.r += 90; lay(); };
+  function lay() { const w = slot(), z = Math.min(1, w / 98); leaves.forEach((o, i) => { o.x = 20 + w * (i + .5); if (!o.g.classList.contains('held')) o.g.style.transform = `translate(${o.x}px,${264 + (i % 2 ? 4 : -2)}px)`; o.t.style.transform = `scale(${z}) translateY(-75px) rotate(${o.r}deg) translateY(75px)`; }); say.textContent = `${leaves.length} pages, ${joined ? 'two documents in one' : 'one document'}`; }
+  leaves = [1, 2, 3, 4, 5].map(n => leaf(n)); lay();
+  b.onclick = () => { joined = !joined; if (joined) { const more = [1, 2, 3].map(n => leaf(n, true)); more.forEach(o => o.g.style.transform = 'translate(700px,264px)'); s.getBoundingClientRect(); leaves.push(...more); } else leaves = leaves.filter(o => !o.other || (o.g.remove(), false)); $('.ic', b).style.display = joined ? 'none' : ''; $('span', b).textContent = joined ? 'Take it out again' : 'Join another document'; lay(); };
+}
+
+// ---- Meristema: a number is a tissue; the sums divide and multiply its cells ----
+{
+  const s = $('#f-meristema'), say = $('#f-sum'), bs = $$('#meristema .chip'), MAX = 96; let n = 0, cells = [];
+  const OPS = [['×', 2, v => v * 2], ['+', 3, v => v + 3], ['−', 1, v => v - 1], ['÷', 2, v => v / 2]];
+  const at = (i, k) => { const r = k === 1 ? 0 : Math.min(38, 172 / Math.sqrt(k)) * Math.sqrt(i + .5), a = i * 2.39996; return [320 + Math.cos(a) * r, 200 + Math.sin(a) * r]; };
+  function grow(k, text) {
+    const R = k === 1 ? 44 : Math.min(38, 172 / Math.sqrt(k)) * .84, was = n; while (cells.length < k) { const i = cells.length, g = node('g', { class: 'cyte' }, s), p = was ? at(i % was, was) : [320, 200]; node('circle', { r: R }, g); node('circle', { r: R * .3, class: 'core' }, g); g.style.transform = `translate(${p[0]}px,${p[1]}px)`; cells.push(g); }
+    s.getBoundingClientRect(); cells.splice(k).forEach((g, i) => { const p = at(i % k, k); g.style.transform = `translate(${p[0]}px,${p[1]}px)`; g.style.opacity = 0; setTimeout(() => g.remove(), 260); });
+    cells.forEach((g, i) => { const p = at(i, k); g.style.transform = `translate(${p[0]}px,${p[1]}px)`; g.children[0].style.r = R + 'px'; g.children[1].style.r = R * .3 + 'px'; });
+    n = k; say.innerHTML = text; bs.forEach((b, i) => { const v = OPS[i][2](n); b.disabled = v < 1 || v > MAX || v % 1 !== 0; });
+  }
+  bs.forEach((b, i) => b.onclick = () => { const [o, k, f] = OPS[i], v = f(n); grow(v, `${n} ${o} ${k} = <b>${v}</b>`); }); grow(8, '4 × 2 = <b>8</b>');
+}
+
+// ---- the carousel: the real windows ----
+{
+  const strip = $('#strip'), figs = $$('figure', strip), tabs = $('#shot-tabs'), big = $('#big'); let k = -1;
+  tabs.innerHTML = figs.map(f => { const n = f.dataset.n; return `<button class="cell round" aria-label="${n}" title="${n}"><img src="media/${n.toLowerCase()}.svg" alt="" width="28" height="28"></button>`; }).join('');
+  const bs = $$('button', tabs), go = i => strip.scrollTo({ left: figs[i].offsetLeft - (strip.clientWidth - figs[i].offsetWidth) / 2, behavior: still.matches ? 'instant' : 'smooth' });
+  const mark = () => { const m = strip.scrollLeft + strip.clientWidth / 2; let b = 0; figs.forEach((f, i) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - m) < Math.abs(figs[b].offsetLeft + figs[b].offsetWidth / 2 - m)) b = i; }); if (b !== k) { k = b; bs.forEach((e, i) => e.setAttribute('aria-current', i === k)); $('#shot-prev').disabled = !k; $('#shot-next').disabled = k === figs.length - 1; } };
+  bs.forEach((b, i) => b.onclick = () => go(i)); $('#shot-prev').onclick = () => go(Math.max(0, k - 1)); $('#shot-next').onclick = () => go(Math.min(figs.length - 1, k + 1));
+  strip.onscroll = mark; strip.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && figs[k + d]) { e.preventDefault(); go(k + d); } }; mark();
+  $$('button', strip).forEach((b, i) => b.onclick = () => { if (i !== k) return go(i); const m = $('img', b); $('img', big).src = m.src; $('img', big).alt = m.alt; big.showModal(); }); big.onclick = () => big.close();
+  $$('[data-shot]').forEach(a => a.onclick = e => { e.preventDefault(); $('#shots').scrollIntoView({ block: 'center' }); go(figs.findIndex(f => f.dataset.n === a.dataset.shot)); });
 }
 
 // ---- Sinestesia: the browser plays, an analyser listens, the canvas draws ----
@@ -335,76 +374,9 @@ function seg(el, names, pick) {
   new ResizeObserver(() => { size(); draw(); }).observe(c); painters.push(() => { tones(); draw(); });
 }
 
-// ---- Filloma ----
-{
-  const box = $('#pages'), say = $('#pg-say'); let id = 0;
-  const leaf = (k, n) => { const L = (y, w) => `<rect x="14" y="${y}" width="${w}" height="3" rx="1.5" fill="#b9b5a8"/>`, col = k ? '#1f6fd0' : '#5f7a2c';
-    const art = [`<path d="M50 86C28 72 24 48 50 28C76 48 72 72 50 86Z" fill="${col}"/><path d="M50 92V44" stroke="#fbfaf6" stroke-width="3"/>`, [62, 72, 66, 50].map((w, i) => L(34 + i * 9, w)).join('') + `<rect x="14" y="74" width="72" height="34" rx="3" fill="${col}" opacity=".25"/>`, [20, 34, 28, 46].map((h, i) => `<rect x="${18 + i * 17}" y="${84 - h}" width="11" height="${h}" rx="2" fill="${col}"/>`).join('') + L(94, 70) + L(103, 48), [72, 70, 64, 72, 58, 70, 40].map((w, i) => L(34 + i * 10, w)).join('')][n % 4];
-    return `<svg viewBox="0 0 100 130"><rect x="14" y="14" width="${40 + n * 7 % 30}" height="6" rx="2" fill="#33362c"/>${art}<text x="50" y="123" text-anchor="middle" font-size="8" fill="#77746a" font-family="IBM Plex Serif">${n + 1}</text></svg>`; };
-  const doc = (k, n) => Array.from({ length: n }, (_, i) => ({ id: ++id, k, n: i, r: 0 }));
-  let pages = doc(0, 6), sel = new Set([2]), past = [], joined = 0;
-  const keep = () => { past.push(JSON.stringify(pages)); if (past.length > 40) past.shift(); };
-  function draw() {
-    const old = new Map($$('.page', box).map(e => [+e.dataset.id, e.getBoundingClientRect()]));
-    box.innerHTML = pages.map(p => `<button class="page" data-id="${p.id}" aria-pressed="${sel.has(p.id)}" aria-label="Page ${p.n + 1} of ${p.k ? 'the joined document' : 'the first document'}">${leaf(p.k, p.n)}</button>`).join('');
-    $$('.page', box).forEach((e, i) => { const r = pages[i].r; $('svg', e).style.transform = `rotate(${r}deg)${r % 180 ? ' scale(.76)' : ''}`; const o = old.get(+e.dataset.id), b = e.getBoundingClientRect();
-      if (o && !still.matches && (o.left !== b.left || o.top !== b.top)) e.animate([{ transform: `translate(${o.left - b.left}px,${o.top - b.top}px)` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
-    const docs = new Set(pages.map(p => p.k)).size; say.textContent = pages.length ? `${pages.length} pages, ${docs} document${docs > 1 ? 's' : ''}` : 'No pages left';
-    $('#pg-turn').disabled = $('#pg-del').disabled = !sel.size; $('#pg-undo').disabled = !past.length; $('#pg-add').disabled = joined > 0;
-  }
-  const act = f => { keep(); f(); draw(); };
-  $('#pg-turn').onclick = () => { keep(); pages.forEach(p => { if (sel.has(p.id)) { p.r += 90; const s = $(`[data-id="${p.id}"] svg`, box); s.style.transform = `rotate(${p.r}deg)${p.r % 180 ? ' scale(.76)' : ''}`; } }); $('#pg-undo').disabled = false; };
-  $('#pg-del').onclick = () => act(() => { pages = pages.filter(p => !sel.has(p.id)); sel.clear(); });
-  $('#pg-add').onclick = () => act(() => { const n = doc(1, 3); pages.push(...n); joined++; sel = new Set(n.map(p => p.id)); });
-  $('#pg-undo').onclick = () => { if (past.length) { pages = JSON.parse(past.pop()); joined = pages.some(p => p.k) ? 1 : 0; sel = new Set([...sel].filter(i => pages.some(p => p.id === i))); draw(); } };
-  let d;
-  box.onpointerdown = e => { const p = e.target.closest('.page'); if (p) d = { p, x: e.clientX, y: e.clientY, on: false, id: +p.dataset.id }; };
-  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.on && Math.hypot(dx, dy) > 6) { d.on = true; d.p.classList.add('lift'); } if (d.on) d.p.style.transform = `translate(${dx}px,${dy}px)`; });
-  const drop = e => { if (!d) return; const q = d; d = null; if (!q.on) return; q.p.classList.remove('lift');
-    const over = e.type === 'pointerup' && $$('.page', box).find(o => { const r = o.getBoundingClientRect(); return o !== q.p && e.clientX > r.left - 9 && e.clientX < r.right + 9 && e.clientY > r.top - 9 && e.clientY < r.bottom + 9; });
-    if (over) { keep(); const from = pages.findIndex(p => p.id === q.id), to = pages.findIndex(p => p.id === +over.dataset.id); pages.splice(to, 0, pages.splice(from, 1)[0]); }
-    sel = new Set([q.id]); draw(); box.dataset.just = '1'; setTimeout(() => delete box.dataset.just, 0); };
-  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  box.onclick = e => { const p = e.target.closest('.page'); if (!p || box.dataset.just) return; const i = +p.dataset.id; if (e.ctrlKey || e.metaKey) sel.has(i) ? sel.delete(i) : sel.add(i); else sel = new Set([i]); $$('.page', box).forEach(o => o.setAttribute('aria-pressed', sel.has(+o.dataset.id))); $('#pg-turn').disabled = $('#pg-del').disabled = !sel.size; };
-  box.onkeydown = e => { const i = pages.findIndex(p => p.id === +document.activeElement?.dataset?.id), s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s && i >= 0) { e.preventDefault(); const me = pages[i].id; if (e.altKey && pages[i + s]) { act(() => pages.splice(i + s, 0, pages.splice(i, 1)[0])); $(`[data-id="${me}"]`, box).focus(); } else $$('.page', box)[i + s]?.focus(); } };
-  draw();
-}
-
-// ---- Meristema: + - * / ^ % and brackets, and three pairs of units ----
-{
-  const U = { km: ['L', 1000], m: ['L', 1], cm: ['L', .01], mi: ['L', 1609.344], ft: ['L', .3048], kg: ['M', 1], g: ['M', .001], lb: ['M', .45359237] };
-  function calc(src) {
-    const c = src.match(/^\s*(.+?)\s*(km|cm|mi|ft|kg|lb|m|g|c|f)\s+(?:in|to)\s+(km|cm|mi|ft|kg|lb|m|g|c|f)\s*$/i);
-    if (c) { const v = calc(c[1]).v, a = c[2].toLowerCase(), b = c[3].toLowerCase(); if (/^[cf]$/.test(a + '') && /^[cf]$/.test(b)) return { v: a === b ? v : a === 'c' ? v * 9 / 5 + 32 : (v - 32) * 5 / 9, u: '°' + b.toUpperCase() }; if (!U[a] || !U[b] || U[a][0] !== U[b][0]) throw 0; return { v: v * U[a][1] / U[b][1], u: b }; }
-    const t = src.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').match(/\d*\.?\d+|[-+*/^%()]/g) || []; if (t.join('') !== src.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.')) throw 0; let i = 0;
-    const atom = () => { const k = t[i++]; if (k === '(') { const v = add(); if (t[i++] !== ')') throw 0; return v; } if (k === undefined || isNaN(k)) throw 0; return +k; };
-    const pow = () => { const b = atom(); return t[i] === '^' ? (i++, Math.pow(b, un())) : b; };
-    const un = () => t[i] === '-' ? (i++, -un()) : t[i] === '+' ? (i++, un()) : pow();
-    const mul = () => { let v = un(); while (/^[*/%]$/.test(t[i] || '')) { const o = t[i++], r = un(); v = o === '*' ? v * r : o === '/' ? v / r : v % r; } return v; };
-    const add = () => { let v = mul(); while (/^[-+]$/.test(t[i] || '')) v = t[i++] === '+' ? v + mul() : v - mul(); return v; };
-    const v = add(); if (i < t.length || !isFinite(v)) throw 0; return { v, u: '' };
-  }
-  const say = s => { try { const { v, u } = calc(s); return +v.toPrecision(10) + (u ? ' ' + u : ''); } catch { return ''; } };
-  const inp = $('#sum'), ans = $('#ans'), tape = $('#tape'); let sums = ['1024 / 16', '2 ^ 10 - 24', '42 km in mi'];
-  const roll = () => { tape.innerHTML = sums.slice(-6).map(s => `<button aria-label="Use ${esc(s)} again"><span>${esc(s)}</span><b>${esc(say(s))}</b></button>`).join(''); $$('button', tape).forEach((b, i) => b.onclick = () => { inp.value = sums.slice(-6)[i]; live(); inp.focus(); }); };
-  const live = () => ans.textContent = say(inp.value);
-  inp.oninput = live; inp.onkeydown = e => { if (e.key === 'Enter' && say(inp.value)) { sums.push(inp.value.trim()); inp.value = ''; roll(); live(); } };
-  $$('.as').forEach(b => b.onclick = () => { inp.value = b.dataset.s; live(); inp.focus({ preventScroll: true }); }); roll(); live();
-}
-
 // ---- Stroma ----
 {
   const s = $('#screen'), apps = ['floema', 'rizoma', 'fitocromo', 'sinestesia', 'filloma', 'stigma', 'meristema'], says = ['Scrolling: columns on an endless strip. A new window never shrinks the others.', 'Dwindle: each window halves the space that is left.', 'Monocle: one at a time, the others behind it.'];
-  const rows = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(''), bit = (x, y, w, h, o = 1, r = h / 2, c = 'currentColor') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`;
-  const ART = { // each app's window, as seen from afar
-    floema: rows(3, i => bit(0, i * 40, 200, 34, .25, 7) + bit(10, i * 40 + 9, 50 + i * 22, 5, 1, 2.5, 'var(--primary)') + bit(10, i * 40 + 20, 130 - i * 24, 4, .8)),
-    rizoma: bit(0, 0, 48, 150, .22, 7) + rows(4, i => bit(8, 10 + i * 16, 30, 5, i ? .7 : 1)) + rows(7, i => bit(60, 6 + i * 19, 9, 9, 1, 2.5, 'var(--primary)') + bit(76, 8 + i * 19, 60 + i * 37 % 50, 5, .8)),
-    fitocromo: '<image href="media/forest.webp" x="0" y="0" width="200" height="113"/>',
-    sinestesia: rows(17, i => { const h = 14 + 80 * Math.abs(Math.sin(i * 1.9)) * (1 - Math.abs(i - 8) / 11); return bit(4 + i * 11.6, 60 - h / 2, 6, h, 1, 3, 'var(--primary)'); }),
-    filloma: rows(6, i => bit(8 + i % 3 * 64, (i / 3 | 0) * 74, 52, 66, 1, 3, '#f4f2ea') + rows(4, j => bit(16 + i % 3 * 64, (i / 3 | 0) * 74 + 12 + j * 11, 34 - j * 5, 4, 1, 2, '#aaa798'))),
-    stigma: '<image href="media/tissue.webp" x="0" y="0" width="200" height="113"/><path d="M150 90L96 52M112 53L96 52L103 67" fill="none" stroke="#ff6b5d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-    meristema: rows(4, i => bit(4, 6 + i * 22, 60 + i * 17 % 40, 5, .8) + bit(160 - i * 6, 4 + i * 22, 36 + i * 6, 8, 1, 4)) + bit(0, 100, 200, 34, .25, 17) + bit(130, 112, 56, 10, 1, 5, 'var(--primary)') };
   let ws = [0, 1, 2], f = 1, mode = 0, n = 3;
   const el = new Map();
   function draw() {
@@ -416,7 +388,7 @@ function seg(el, names, pick) {
       let b; if (mode === 0) b = [off + g + i * (cw + g), g, cw, h];
       else if (mode === 2) b = [g, g, W - 2 * g, h];
       else if (i === L - 1) b = r; else if (i % 2) { b = [r[0], r[1], r[2], (r[3] - g) / 2]; r = [r[0], r[1] + b[3] + g, r[2], b[3]]; } else { b = [r[0], r[1], (r[2] - g) / 2, r[3]]; r = [r[0] + b[2] + g, r[1], b[2], r[3]]; }
-      let e = el.get(k); if (!e) { const a = apps[k % 7]; e = document.createElement('button'); e.className = 'w'; e.innerHTML = `<header><img src="media/${a}.svg" alt=""><span>${a[0].toUpperCase() + a.slice(1)}</span></header><svg class="art" viewBox="0 0 200 150" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${ART[a]}</svg>`; e.setAttribute('aria-label', a); e.onclick = () => { f = ws.indexOf(k); draw(); };
+      let e = el.get(k); if (!e) { const a = apps[k % 7]; e = document.createElement('button'); e.className = 'w'; e.innerHTML = `<img src="media/${a}.svg" alt="">`; e.setAttribute('aria-label', a); e.onclick = () => { f = ws.indexOf(k); draw(); };
         Object.assign(e.style, { left: b[0] + b[2] / 2 + 'px', top: b[1] + b[3] / 2 + 'px', width: 0, height: 0 }); s.append(e); el.set(k, e); e.offsetWidth; }
       Object.assign(e.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px', zIndex: i === f ? 2 : 1, opacity: mode === 2 && i !== f ? 0 : 1 }); e.classList.toggle('f', i === f);
     });
